@@ -1,0 +1,298 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparador de métodos numéricos</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+<div class="header-content">
+<div class="brand">
+<div class="brand-icon">∑</div>
+<div>
+<h1>Métodos Numéricos</h1>
+<p>Comparador de bisección y Newton-Raphson</p>
+</div>
+</div>
+<span class="header-tag">PROYECTO DE INVESTIGACIÓN</span>
+</div>
+</header>
+
+<main class="container">
+
+<section class="welcome">
+<span class="eyebrow">HERRAMIENTA INTERACTIVA</span>
+<h2>Comparador de métodos numéricos</h2>
+<p>Introduce una función, elige cómo seleccionar los parámetros y compara los resultados, las iteraciones y las dificultades.</p>
+</section>
+
+<section class="panel">
+<div class="section-heading">
+<h2>1. Configuración del experimento</h2>
+<span class="status">Parámetros</span>
+</div>
+
+<div class="form-group">
+<label for="functionInput">Función matemática f(x)</label>
+<input id="functionInput" value="x^5-x-1" placeholder="Ejemplo: x^5-x-1">
+<small>Utiliza ^ para potencias, sin(x), cos(x), exp(x), ln(x), etc.</small>
+</div>
+
+<div class="form-grid">
+
+<div class="input-card">
+<h3>Método de bisección</h3>
+<p>Elige cómo establecer los extremos del intervalo.</p>
+
+<div class="mode-switch">
+<label><input type="radio" name="bisectionMode" value="auto" checked> Automático</label>
+<label><input type="radio" name="bisectionMode" value="manual"> Manual</label>
+</div>
+
+<div id="bisectionManual" class="field-row" hidden>
+<div class="form-group">
+<label for="lowerBound">Extremo a</label>
+<input type="number" id="lowerBound" value="1" step="any">
+</div>
+<div class="form-group">
+<label for="upperBound">Extremo b</label>
+<input type="number" id="upperBound" value="2" step="any">
+</div>
+</div>
+
+<div id="bisectionChoice" class="choice-info">
+El programa buscará un intervalo con cambio de signo.
+</div>
+</div>
+
+<div class="input-card">
+<h3>Método de Newton-Raphson</h3>
+<p>Elige cómo establecer el punto de partida.</p>
+
+<div class="mode-switch">
+<label><input type="radio" name="newtonMode" value="auto" checked> Automático</label>
+<label><input type="radio" name="newtonMode" value="manual"> Manual</label>
+</div>
+
+<div id="newtonManual" class="form-group" hidden>
+<label for="initialValue">Valor inicial x₀</label>
+<input type="number" id="initialValue" value="1.5" step="any">
+</div>
+
+<div id="newtonChoice" class="choice-info">
+El programa buscará un punto inicial apropiado.
+</div>
+</div>
+
+</div>
+
+<div class="form-grid common-settings">
+<div class="form-group">
+<label for="tolerance">Precisión solicitada</label>
+<input type="number" id="tolerance" value="0.0001" min="0.000000000001" step="any">
+<small>Se usa en los criterios de parada de cada método.</small>
+</div>
+
+<div class="form-group">
+<label for="maxIterations">Número máximo de iteraciones</label>
+<input type="number" id="maxIterations" value="100" min="1" max="1000" step="1">
+<small>Límite de seguridad.</small>
+</div>
+</div>
+
+<div id="inputError" class="message error-message" hidden></div>
+
+<div class="button-group">
+<button id="runBoth" class="btn btn-primary">Comparar ambos métodos</button>
+<button id="runBisection" class="btn btn-secondary">Solo bisección</button>
+<button id="runNewton" class="btn btn-secondary">Solo Newton-Raphson</button>
+<button id="resetButton" class="btn btn-outline">Restablecer</button>
+</div>
+</section>
+
+<section class="panel">
+<div class="section-heading">
+<h2>2. Representación gráfica</h2>
+<span class="status">Visualización</span>
+</div>
+<p class="section-description">La curva representa f(x); los puntos indican las aproximaciones encontradas.</p>
+<div class="chart-container">
+<canvas id="functionChart"></canvas>
+</div>
+<p id="chartMessage" class="chart-message">Ejecuta un método para visualizar sus resultados.</p>
+</section>
+
+<section class="panel">
+<div class="section-heading">
+<h2>3. Resultados obtenidos</h2>
+<span class="status">Análisis</span>
+</div>
+
+<div class="results-grid">
+
+<div class="result-card">
+<div class="result-title">
+<h3>Bisección</h3>
+<span id="bisectionStatus" class="result-badge pending">Sin ejecutar</span>
+</div>
+<div class="main-result">
+<span>Raíz aproximada</span>
+<strong id="bisectionRoot">—</strong>
+</div>
+<div class="result-details">
+<div>
+<span>Iteraciones</span>
+<strong id="bisectionIterations">—</strong>
+</div>
+<div>
+<span>Error estimado (intervalo)</span>
+<strong id="bisectionError">—</strong>
+</div>
+<div>
+<span>Convergencia</span>
+<strong id="bisectionConvergence">—</strong>
+</div>
+</div>
+<div class="diagnostic">
+<h4>Observaciones y dificultades</h4>
+<p id="bisectionDiagnostic">Todavía no se ha ejecutado el método.</p>
+</div>
+</div>
+
+<div class="result-card">
+<div class="result-title">
+<h3>Newton-Raphson</h3>
+<span id="newtonStatus" class="result-badge pending">Sin ejecutar</span>
+</div>
+<div class="main-result">
+<span>Raíz aproximada</span>
+<strong id="newtonRoot">—</strong>
+</div>
+<div class="result-details">
+<div>
+<span>Iteraciones</span>
+<strong id="newtonIterations">—</strong>
+</div>
+<div>
+<span>Residuo |f(x)|</span>
+<strong id="newtonError">—</strong>
+</div>
+<div>
+<span>Convergencia</span>
+<strong id="newtonConvergence">—</strong>
+</div>
+</div>
+<div class="diagnostic">
+<h4>Observaciones y dificultades</h4>
+<p id="newtonDiagnostic">Todavía no se ha ejecutado el método.</p>
+</div>
+</div>
+
+</div>
+</section>
+
+<section class="panel">
+<div class="section-heading">
+<h2>4. Comparación de los métodos</h2>
+<span class="status">Comparativa</span>
+</div>
+<div id="comparisonMessage" class="comparison-message">
+Ejecuta ambos métodos para compararlos.
+</div>
+<div class="table-wrapper">
+<table id="comparisonTable">
+<thead>
+<tr>
+<th>Característica</th>
+<th>Bisección</th>
+<th>Newton-Raphson</th>
+</tr>
+</thead>
+<tbody>
+<tr><td colspan="3">Sin resultados.</td></tr>
+</tbody>
+</table>
+</div>
+<p class="chart-message">Nota: las medidas mostradas no son equivalentes. Bisección utiliza una estimación basada en el intervalo, mientras que Newton-Raphson muestra el residuo de la función.</p>
+</section>
+
+<section class="panel">
+<div class="section-heading">
+<h2>5. Desarrollo de las iteraciones</h2>
+<span class="status">Cálculos</span>
+</div>
+<p class="section-description">Valores obtenidos en cada paso.</p>
+
+<div class="iteration-section">
+<h3>Tabla de iteraciones: bisección</h3>
+<div class="table-wrapper">
+<table id="bisectionTable">
+<thead>
+<tr>
+<th>Iteración</th>
+<th>a</th>
+<th>b</th>
+<th>Punto medio</th>
+<th>f(m)</th>
+<th>Error estimado</th>
+</tr>
+</thead>
+<tbody>
+<tr><td colspan="6">Todavía no hay resultados.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="iteration-section">
+<h3>Tabla de iteraciones: Newton-Raphson</h3>
+<div class="table-wrapper">
+<table id="newtonTable">
+<thead>
+<tr>
+<th>Iteración</th>
+<th>xₙ</th>
+<th>f(xₙ)</th>
+<th>f'(xₙ)</th>
+<th>xₙ₊₁</th>
+<th>Cambio |xₙ₊₁ − xₙ|</th>
+</tr>
+</thead>
+<tbody>
+<tr><td colspan="6">Todavía no hay resultados.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="panel">
+<div class="section-heading">
+<h2>6. Experimentos matemáticos</h2>
+<span class="status">Ejemplos</span>
+</div>
+<p class="section-description">Carga funciones de distintos tipos y compara los métodos.</p>
+
+<div class="experiment-buttons">
+<button class="btn btn-experiment" data-example="polynomial">Polinómica de quinto grado</button>
+<button class="btn btn-experiment" data-example="trigonometric">Trigonométrica</button>
+<button class="btn btn-experiment" data-example="exponential">Exponencial</button>
+<button class="btn btn-experiment" data-example="logarithmic">Logarítmica</button>
+</div>
+</section>
+
+</main>
+
+<footer class="footer">
+Proyecto de investigación | Comparación de métodos numéricos
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mathjs@14.8.1/lib/browser/math.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
